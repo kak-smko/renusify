@@ -204,7 +204,7 @@ const push = (data, end = false) => {
     const lng = datacollection.value.length
     for (let key = 0; key < lng; key++) {
       if (key <= data.length) {
-        if ($helper.searchArray(d, this.dataId, datacollection.value[key][this.dataId]) === false) {
+        if ($helper.searchArray(d, props.dataId, datacollection.value[key][props.dataId]) === false) {
           d.push(datacollection.value[key])
         }
       } else {
@@ -216,7 +216,7 @@ const push = (data, end = false) => {
     let d = datacollection.value
     const lng = data.length
     for (let key = 0; key < lng; key++) {
-      if ($helper.searchArray(d, this.dataId, data[key][this.dataId]) === false) {
+      if ($helper.searchArray(d, props.dataId, data[key][props.dataId]) === false) {
         d.push(data[key])
       }
     }

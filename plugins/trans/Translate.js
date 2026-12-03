@@ -2,7 +2,6 @@ export default class Translate {
     constructor($r, $storage) {
         this.$r = $r
         this.$storage = $storage
-        this._count = 0;
         this._failed_messages = {};
         this._messages = {};
         this._local = 'en';
@@ -16,6 +15,18 @@ export default class Translate {
 
     get failed_messages() {
         return Object.keys(this._failed_messages);
+    }
+
+    get failed_message_params() {
+        return { ...this._failed_messages };
+    }
+
+    recordFailed(key, variables = []) {
+        if (typeof key !== 'string') {
+            return
+        }
+        const count = Array.isArray(variables) ? variables.length : 0
+        this._failed_messages[key] = Math.max(this._failed_messages[key] || 0, count)
     }
 
     get local() {
@@ -50,38 +61,37 @@ export default class Translate {
             return ''
         }
         let variable = []
-        if (typeof key === 'object') {
-            variable = key[1]
-            key = key[0]
-            if (!variable) {
-                console.error(
-                    'object key must have variables. key:' + key + ' variable:' + variable
-                )
-                this._failed_messages[key] = true
+        if (Array.isArray(key)) {
+            const [messageKey, values = []] = key
+            key = messageKey
+            if (!Array.isArray(values)) {
+                console.error('translation parameters must be an array. key:' + key)
+                this.recordFailed(key)
                 return key
             }
+            variable = values
         }
 
         if (package_name && typeof package_name !== 'string') {
             console.error(
                 'package name must be string. key:' + key + ' package_name:' + package_name
             )
-            this._failed_messages[key] = true
+            this.recordFailed(key, variable)
             return key
         }
         if (typeof key !== 'string') {
-            this._failed_messages[key] = true
+            this.recordFailed(key, variable)
             return key
         }
         key = key.toLowerCase()
 
         const local = lang !== null ? lang : this._local
         if (!local) {
-            this._failed_messages[key] = true
+            this.recordFailed(key, variable)
             return key;
         }
         if (!this._messages[local]) {
-            this._failed_messages[key] = true
+            this.recordFailed(key, variable)
             return key;
         }
         if (this._messages[local][key]) {
@@ -92,13 +102,13 @@ export default class Translate {
             }
 
             if (val === null || val === '') {
-                this._failed_messages[key] = true
+                this.recordFailed(key, variable)
                 return key;
             }
             return val;
         } else {
-            this._failed_messages[key] = true
-            return key;
+            this.recordFailed(key, variable)
+            return key
         }
     }
 }
